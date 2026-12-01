@@ -53,6 +53,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # 在此添加用户源文件
     ${CMAKE_CURRENT_SOURCE_DIR}/APP/MotorApp.c
     ${CMAKE_CURRENT_SOURCE_DIR}/APP/CanApp.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/APP/LedApp.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Components/CAN/CanTransport.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Components/AS5600/as5600.c
     
@@ -77,7 +78,12 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # 添加项目预处理宏
+set(MOTOR_APP_DEFAULT_ID "1" CACHE STRING "电机默认 ID（1～4）")
+if(NOT MOTOR_APP_DEFAULT_ID MATCHES "^[1-4]$")
+    message(FATAL_ERROR "MOTOR_APP_DEFAULT_ID 必须为 1～4")
+endif()
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
+    MOTOR_APP_DEFAULT_ID=${MOTOR_APP_DEFAULT_ID}
     # 在此添加用户预处理宏
 )
 

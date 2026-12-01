@@ -35,13 +35,16 @@ static KalmanFilter report_angle_filter;
 static uint32_t report_angle_tick = 0U;
 static uint8_t report_angle_initialized = 0U;
 
-/* 速度估算：根据 HAL 毫秒时基计算角度差分，再进行
-   一阶低通滤波，Tf = 10 ms，对应约 16 Hz 截止频率。 */
-#define VELOCITY_LPF_TF 0.01f
+/* α-β 速度观测器，以下增益按约 1 ms 更新选取，先偏向平滑。
+ * alpha 修正角度，beta 修正速度；增大 beta 响应更快，但静止抖动也更大。
+ * 输入使用原始连续角度，不叠加上报角度卡尔曼或原来的速度低通。
+ */
+#define VELOCITY_OBSERVER_ALPHA 0.12f
+#define VELOCITY_OBSERVER_BETA  0.002f
 
 static float   angle_cont = 0.0f;
-static float   velocity_filtered = 0.0f;
-static float   angle_vel_prev = 0.0f;
+static float   velocity_est = 0.0f;
+static float   angle_est = 0.0f;
 static uint32_t vel_tick_prev = 0U;
 static uint8_t  vel_init = 0U;
 
@@ -66,8 +69,8 @@ void MagneticSensor_Init(void)
   angle_prev = 0.0f;
 
   angle_cont = 0.0f;
-  velocity_filtered = 0.0f;
-  angle_vel_prev = 0.0f;
+  velocity_est = 0.0f;
+  angle_est = 0.0f;
   vel_init = 0U;
   encoder_angle_unfiltered_rad = 0.0f;
   encoder_angle_report_rad = 0.0f;
@@ -149,12 +152,15 @@ float getVelocity(void)
   uint32_t now = HAL_GetTick();
   uint32_t dt_ms;
   float dt;
-  float v;
-  float alpha;
+  float angle_predict;
+  float error;
+
+  /* 读取失败时不把沿用的旧角度当作新测量，也不推进观测器时间。 */
+  if (as5600_error != 0U) return velocity_est * (float)sensor_direction;
 
   if (vel_init == 0U)
   {
-    angle_vel_prev = angle_cont;
+    angle_est = angle_cont;
     vel_tick_prev = now;
     vel_init = 1U;
     return 0.0f;
@@ -163,17 +169,18 @@ float getVelocity(void)
   dt_ms = now - vel_tick_prev;
   if (dt_ms == 0U)
   {
-    return velocity_filtered;
+    return velocity_est * (float)sensor_direction;
   }
 
   dt = (float)dt_ms * 0.001f;
-  v = ((angle_cont - angle_vel_prev) * (float)sensor_direction) / dt;
-
-  alpha = dt / (VELOCITY_LPF_TF + dt);
-  velocity_filtered += alpha * (v - velocity_filtered);
-
-  angle_vel_prev = angle_cont;
+  /* 先按恒速预测角度，再用实测角度偏差修正角度与速度。
+   * 内部使用编码器方向，输出时统一转换为机械轴正方向。
+   */
+  angle_predict = angle_est + velocity_est * dt;
+  error = angle_cont - angle_predict;
+  angle_est = angle_predict + VELOCITY_OBSERVER_ALPHA * error;
+  velocity_est += (VELOCITY_OBSERVER_BETA / dt) * error;
   vel_tick_prev = now;
 
-  return velocity_filtered;
+  return velocity_est * (float)sensor_direction;
 }

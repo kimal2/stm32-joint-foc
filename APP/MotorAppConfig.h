@@ -19,7 +19,10 @@
 #define CURRENT_OFFSET_MAX_V         1.90f
 
 
+/* 可由 CMake 指定各块关节板的默认 ID。 */
+#ifndef MOTOR_APP_DEFAULT_ID
 #define MOTOR_APP_DEFAULT_ID 1U
+#endif
 _Static_assert(MOTOR_APP_DEFAULT_ID >= 1U && MOTOR_APP_DEFAULT_ID <= 4U,
                "MOTOR_APP_DEFAULT_ID must be 1..4");
 /* 单位 ms：500 ms 无有效命令则失能；收到新的合法电流指令后自动恢复。 */

@@ -29,6 +29,7 @@
 /* USER CODE BEGIN Includes */
 #include "MotorApp.h"
 #include "CanApp.h"
+#include "LedApp.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -112,6 +113,8 @@ int main(void)
     Error_Handler();
   }
 
+  LedApp_Init();
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -120,6 +123,7 @@ int main(void)
   {
     CanApp_ProcessReceivedCommands();
     MotorApp_Update();
+    LedApp_UpdateMotorID(motor_id);
 
     /* USER CODE END WHILE */
 

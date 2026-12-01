@@ -1,4 +1,7 @@
-build
+/build/*
+!/build/firmware/
+/build/firmware/*
+!/build/firmware/*.hex
 mx.scratch
 !.settings
 
