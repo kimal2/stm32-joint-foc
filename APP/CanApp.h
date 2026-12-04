@@ -3,8 +3,9 @@
 
 #include "CanTransport.h"
 
-#define CAN_APP_CURRENT_ID 0x080U
-#define CAN_APP_FEEDBACK_BASE_ID 0x100U
+/* 轮毂与关节分开寻址：关节指令 0x080，轮毂指令 0x090。 */
+#define CAN_APP_CURRENT_ID 0x090U
+#define CAN_APP_FEEDBACK_BASE_ID 0x110U
 
 extern volatile uint8_t motor_id;
 extern volatile uint32_t can_command_rejected_count;

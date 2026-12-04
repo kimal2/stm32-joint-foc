@@ -13,7 +13,7 @@
 
 #define M1_Enable HAL_GPIO_WritePin(GPIOA,GPIO_PIN_4,GPIO_PIN_SET)
 #define M1_Disable HAL_GPIO_WritePin(GPIOA,GPIO_PIN_4,GPIO_PIN_RESET)
-#define MOTOR_POLE_PAIRS 14   /* 4310 电机 */
+#define MOTOR_POLE_PAIRS 7    /* 2804：14 极，7 极对 */
 
 /*
  * 1 = 每次启动均执行传感器校准，并更新 Flash 中的校准数据。

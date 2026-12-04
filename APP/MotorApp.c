@@ -137,10 +137,10 @@ HAL_StatusTypeDef MotorApp_Init(void)
   /* 通过已验证的硬件 I2C1 驱动读取 AS5600 */
   MagneticSensor_Init();
 
-  /* 本板 FOC 参数：24 V 母线、4310 电机 */
+  /* 2804 电机：母线按实际 24 V 换算 PWM，对齐电压单独限制。 */
   voltage_power_supply = 24.0f;
-  voltage_limit = 4.0f;
-  voltage_sensor_align = 4.0f;
+  voltage_limit = 2.0f;
+  voltage_sensor_align = 2.0f;
 
   torque_controller = Type_foc_current;
 
