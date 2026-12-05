@@ -136,6 +136,11 @@ HAL_StatusTypeDef MotorApp_Init(void)
 
   /* 通过已验证的硬件 I2C1 驱动读取 AS5600 */
   MagneticSensor_Init();
+  if (as5600_error != 0U)
+  {
+    MotorApp_Disable(MOTOR_APP_FAULT);
+    return HAL_ERROR;
+  }
 
   /* 2804 电机：母线按实际 24 V 换算 PWM，对齐电压单独限制。 */
   voltage_power_supply = 24.0f;

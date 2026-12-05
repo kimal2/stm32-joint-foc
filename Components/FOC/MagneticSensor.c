@@ -56,13 +56,10 @@ void MagneticSensor_Init(void)
 {
   cpr = AS5600_CPR;
 
-  AS5600_Init(&hi2c1);
+  if (AS5600_Init(&hi2c1) != 0U) return;
 
-  angle_data = (long)AS5600_ReadRawAngle();
-  if (angle_data == 0xFFFFL)
-  {
-    angle_data = 0;
-  }
+  /* Init 已读取有效角度，避免额外读取掩盖初始化错误。 */
+  angle_data = (long)as5600_raw_angle;
   angle_data_prev = angle_data;
   full_rotation_offset = 0.0f;
   velocity_calc_timestamp = 0;

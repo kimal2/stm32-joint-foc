@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file    as5600.h
-  * @brief   AS5600 磁旋转编码器驱动（硬件 I2C1）
+  * @brief   AS5600 磁旋转编码器驱动（硬件 I2C1，错误恢复重试）
   ******************************************************************************
   * 硬件连接（依据原理图网络表）：
   *   AS5600 SCL (U6.7) -> PB6  (I2C1_SCL)
@@ -48,7 +48,12 @@ extern volatile float    as5600_angle_deg;
 extern volatile uint8_t  as5600_status;
 extern volatile uint8_t  as5600_error;
 
-/* 初始化驱动，成功返回 0，传感器无响应时返回 1。 */
+/* 最近一次读取失败的 HAL 错误码（恢复后保留），例如 0x20 = 超时。 */
+extern volatile uint32_t as5600_i2c_error;
+extern volatile uint32_t as5600_i2c_retry_count;   /* 累计额外读取次数 */
+extern volatile uint32_t as5600_i2c_failure_count; /* 累计失败读取次数 */
+
+/* MX_I2C1_Init 后调用。读取报错后恢复硬件并最多重试两次，仅供主循环调用。 */
 uint8_t AS5600_Init(I2C_HandleTypeDef *hi2c);
 
 /* 读取一次新数据并更新上述全局变量，成功返回 0。 */
