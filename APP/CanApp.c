@@ -46,7 +46,7 @@ HAL_StatusTypeDef CanApp_Init(void)
   feedback_enabled = 0U;
   /* ID 只在启动时确定，未保存有效值时使用板级默认值。 */
   uint8_t saved_id = Flash_ReadMotorID();
-  motor_id = ((saved_id >= 1U) && (saved_id <= 4U)) ? saved_id : MOTOR_APP_DEFAULT_ID;
+  motor_id = ((saved_id >= 1U) && (saved_id <= 2U)) ? saved_id : MOTOR_APP_DEFAULT_ID;
   can_command_rejected_count = 0U;
   HAL_StatusTypeDef result = CanTransport_Init(CAN_APP_CURRENT_ID);
   feedback_enabled = (result == HAL_OK);
@@ -57,7 +57,7 @@ HAL_StatusTypeDef CanApp_ParseCurrentCommand(const CanFrame *frame)
 {
   uint8_t id = motor_id;
   /* 只应用本协议的 8 字节标准数据帧，其他帧不刷新命令有效期。 */
-  if ((frame->id != CAN_APP_CURRENT_ID) || (frame->extended != 0U) ||
+  if ((id < 1U) || (id > 2U) || (frame->id != CAN_APP_CURRENT_ID) || (frame->extended != 0U) ||
       (frame->remote != 0U) || (frame->length != 8U))
   {
     can_command_rejected_count++;

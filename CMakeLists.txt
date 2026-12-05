@@ -19,7 +19,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # 设置项目名称
-set(CMAKE_PROJECT_NAME Joint)
+set(CMAKE_PROJECT_NAME Hub)
 
 # 导出编译命令，便于 clangd 等工具建立代码索引
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
@@ -78,9 +78,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # 添加项目预处理宏
-set(MOTOR_APP_DEFAULT_ID "1" CACHE STRING "电机默认 ID（1～4）")
-if(NOT MOTOR_APP_DEFAULT_ID MATCHES "^[1-4]$")
-    message(FATAL_ERROR "MOTOR_APP_DEFAULT_ID 必须为 1～4")
+set(MOTOR_APP_DEFAULT_ID "1" CACHE STRING "电机默认 ID（1～2）")
+if(NOT MOTOR_APP_DEFAULT_ID MATCHES "^[1-2]$")
+    message(FATAL_ERROR "MOTOR_APP_DEFAULT_ID 必须为 1～2")
 endif()
 target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
     MOTOR_APP_DEFAULT_ID=${MOTOR_APP_DEFAULT_ID}

@@ -1,4 +1,4 @@
-# JointFoc
+# HubFoc
 
 ## 电机参数
 
@@ -22,33 +22,33 @@
 
 ## CAN 数据格式
 
-经典 CAN，1 Mbps，11 位标准数据帧，DLC = 8。电机 ID 为 1～4。
+经典 CAN，1 Mbps，11 位标准数据帧，DLC = 8。仅支持两个轮毂 ID：1（左轮）、2（右轮）。
 多字节字段统一采用**大端（高字节在前）、有符号二进制补码**。
 
 ## 下发：目标电流
 
-主控 → 全部轮毂板，CAN ID：`0x090`。编号 1 为左轮，2 为右轮，3、4 预留。
-关节板继续使用 `0x080`，两类板各自只接受对应类型的指令并独立计算 500 ms 超时。
+主控 → 全部轮毂板，CAN ID：`0x090`。编号 1 为左轮，2 为右轮。
+仅接受 0x090 电流指令，500 ms 无有效指令则失能。
 
 | 字节 | 字段 | 类型 | 单位 |
 | --- | --- | --- | --- |
-| DATA[0..1] | 1 号电机目标 iq | int16 | 0.001 A/LSB |
-| DATA[2..3] | 2 号电机目标 iq | int16 | 0.001 A/LSB |
-| DATA[4..5] | 3 号电机目标 iq | int16 | 0.001 A/LSB |
-| DATA[6..7] | 4 号电机目标 iq | int16 | 0.001 A/LSB |
+| DATA[0..1] | Hub 1（左轮）目标 iq | int16 | 0.001 A/LSB |
+| DATA[2..3] | Hub 2（右轮）目标 iq | int16 | 0.001 A/LSB |
+| DATA[4..7] | 保留，填 0 | — | — |
+
 
 编码值 = `round(iq[A] × 1000)`；每块板仅使用自身 ID 对应字段，未使用槽位填 0。
 
-示例：1～4 号分别为 +0.060、−0.060、+1.000、0 A：
+示例：左轮 +0.060 A、右轮 −0.060 A：
 
 ```text
-ID: 0x090    DATA: 00 3C FF C4 03 E8 00 00
+ID: 0x090    DATA: 00 3C FF C4 00 00 00 00
 ```
 
 ## 上报：角度与速度
 
-轮毂板 → 主控，CAN ID：`0x110 + 电机ID`，即 1～4 号对应 `0x111`～`0x114`。
-关节反馈保留 `0x101`～`0x104`。同类板的编号不能重复，轮毂编号与关节编号可重复。
+轮毂板 → 主控，CAN ID：`0x110 + 电机ID`，即 1、2 号对应 `0x111`、`0x112`。
+两块轮毂板的编号不能重复。
 
 | 字节 | 字段 | 类型 | 单位 |
 | --- | --- | --- | --- |
@@ -74,11 +74,34 @@ ID: 0x111    DATA: FF FF FB 1E 01 59 00 00
 | 测量噪声 R | `0.1` |
 | 初始状态 | 首次有效角度作为估计值，初始协方差 P = 0 |
 | 角度滤波更新间隔 | 至少 1 ms，在主循环读取成功后更新；读取失败保持原值 |
-| 速度估计 | α-β 观测器，α = 0.12、β = 0.004；使用原始连续角度，约 1 ms 更新，按实际 dt 预测与修正 |
+| 速度估计 | α-β 观测器，α = 0.12、β = 0.002；使用原始连续角度，约 1 ms 更新，按实际 dt 预测与修正 |
 | 速度初值与异常处理 | 首次有效角度初始化、初始速度为 0；读取失败保持估计，恢复后使用距上次有效更新的 dt |
 
 角度参数位于 `Components/FOC/MagneticSensor.c` 的 `REPORT_ANGLE_KALMAN_Q/R` 和 `REPORT_ANGLE_PERIOD_MS`。
 增大 R 或减小 Q 会更平滑，但滞后更大。上报使用最新缓存，1 kHz 上报不保证每帧都有新的编码器测量值。
 速度参数为同文件的 `VELOCITY_OBSERVER_ALPHA/BETA`，增益按约 1 ms 更新选取；增大 β 会加快速度响应，也会增加抖动。观测器只用于上报速度，不改变 FOC 换相角度。
 
-### 当前设置ID方法只能是代码里写好再烧录，后续可以加上串口改ID，由于我的PCB没有加上按钮，所以没有按钮改ID功能
+## 固件与 ID 设置
+
+| 文件 | 用途 |
+| --- | --- |
+| `build/firmware/Hub-ID1.hex` | 左轮，默认 ID 1 |
+| `build/firmware/Hub-ID2.hex` | 右轮，默认 ID 2 |
+| `build/Debug/Hub.elf` | Ozone 调试，Debug 预设默认 ID 2 |
+
+打开 `HubFoc.code-workspace`。普通调试构建：
+
+```powershell
+cmake --preset Debug
+cmake --build --preset Debug
+```
+
+指定 ID 构建 Release（将 1 改为 2 可构建右轮）：
+
+```powershell
+cmake --preset Release -B build/Release-ID1 -DMOTOR_APP_DEFAULT_ID=1
+cmake --build build/Release-ID1
+arm-none-eabi-objcopy -O ihex build/Release-ID1/Hub.elf build/firmware/Hub-ID1.hex
+```
+
+仅允许 ID 1、2。启动时优先使用 Flash 中有效的 ID，否则使用固件默认 ID；尚未提供 CAN 或串口修改 ID 的命令。
