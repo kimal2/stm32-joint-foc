@@ -8,8 +8,8 @@
 #define CURRENT_BW_HZ       200.0f
 #define CURRENT_ADC_DECIMATION 2U       /* 20 kHz ADC 采样二分频，电流环约 10 kHz */
 #define CURRENT_TS          0.0001f     /* 电流环周期 100 微秒，用于 PI 和低通滤波 */
-#define CURRENT_ULIMIT      6.0f        /* 24 V 母线下的电压矢量幅值上限，单位 V */
-#define CURRENT_LIMIT       0.5f        /* 2804 初次调试的 q 轴目标电流上限，单位 A */
+#define CURRENT_ULIMIT      8.0f        /* 24 V 母线下的电压矢量幅值上限，单位 V */
+#define CURRENT_LIMIT       1.4f        /* 2804 初次调试的 q 轴目标电流上限，单位 A */
 #define CURRENT_LPF_TF      0.0001592f
 #define CURRENT_LPF_K       (CURRENT_TS / (CURRENT_LPF_TF + CURRENT_TS))
 #define CURRENT_KP          (MOTOR_L_H * 6.2831853f * CURRENT_BW_HZ)

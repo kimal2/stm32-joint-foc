@@ -1,16 +1,14 @@
 /************************************************
  * 为移植后的 SimpleFOC 封装 AS5600 磁编码器接口。
  *
- * 原示例在 PB6/PB7 上使用软件 I2C；本板已配置并验证
- * 硬件 I2C1（PB6/PB7），因此保持公共接口一致，
- * 底层改用 AS5600/as5600.c 中的硬件驱动。
+ * PB6/PB7 使用 AS5600/as5600.c 中带恢复重试的硬件 I2C1 驱动，
+ * 保持 FOC 角度和速度读取接口一致。
  ************************************************/
 
 #include "MagneticSensor.h"
 #include "KalmanFilter.h"
 #include "foc_utils.h"
 #include "as5600.h"
-#include "i2c.h"
 #include <math.h>
 
 /******************************************************************************/
@@ -43,6 +41,9 @@ static uint8_t report_angle_initialized = 0U;
 #define VELOCITY_OBSERVER_BETA  0.050f
 
 static float   angle_cont = 0.0f;
+/* 相邻有效速度采样点的连续角度差分，不经过观测器或低通。 */
+volatile float motor_velocity_raw_rad_s = 0.0f;
+static float velocity_raw_angle_prev = 0.0f;
 static float   velocity_est = 0.0f;
 static float   angle_est = 0.0f;
 static uint32_t vel_tick_prev = 0U;
@@ -58,7 +59,7 @@ void MagneticSensor_Init(void)
 
   if (AS5600_Init(&hi2c1) != 0U) return;
 
-  /* Init 已读取有效角度，避免额外读取掩盖初始化错误。 */
+  /* Init 已读取有效角度，不再额外读取并掩盖初始化后的通信错误。 */
   angle_data = (long)as5600_raw_angle;
   angle_data_prev = angle_data;
   full_rotation_offset = 0.0f;
@@ -66,6 +67,8 @@ void MagneticSensor_Init(void)
   angle_prev = 0.0f;
 
   angle_cont = 0.0f;
+  motor_velocity_raw_rad_s = 0.0f;
+  velocity_raw_angle_prev = 0.0f;
   velocity_est = 0.0f;
   angle_est = 0.0f;
   vel_init = 0U;
@@ -158,6 +161,8 @@ float getVelocity(void)
   if (vel_init == 0U)
   {
     angle_est = angle_cont;
+    velocity_raw_angle_prev = angle_cont;
+    motor_velocity_raw_rad_s = 0.0f;
     vel_tick_prev = now;
     vel_init = 1U;
     return 0.0f;
@@ -170,6 +175,9 @@ float getVelocity(void)
   }
 
   dt = (float)dt_ms * 0.001f;
+  motor_velocity_raw_rad_s = ((angle_cont - velocity_raw_angle_prev) / dt)
+                            * (float)sensor_direction;
+  velocity_raw_angle_prev = angle_cont;
   /* 先按恒速预测角度，再用实测角度偏差修正角度与速度。
    * 内部使用编码器方向，输出时统一转换为机械轴正方向。
    */

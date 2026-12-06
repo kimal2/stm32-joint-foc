@@ -12,6 +12,10 @@ extern float angle_prev;
  */
 extern volatile float encoder_angle_unfiltered_rad;
 extern volatile float encoder_angle_report_rad;
+/* 未滤波机械速度，单位 rad/s，方向与 motor_velocity_rad_s 一致。
+ * 与观测器同时更新；通信失败或时间间隔为零时保持上一次值。
+ */
+extern volatile float motor_velocity_raw_rad_s;
 /******************************************************************************/
 void MagneticSensor_Init(void);
 float getAngle(void);
