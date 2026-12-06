@@ -30,6 +30,7 @@
 #include "MotorApp.h"
 #include "CanApp.h"
 #include "LedApp.h"
+#include "as5600.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -95,7 +96,7 @@ int main(void)
   MX_GPIO_Init();
   MX_ADC1_Init();
   MX_CAN_Init();
-  MX_I2C1_Init();
+  /* 软件 I2C 由 AS5600_Init 配置 PB6/PB7。 */
   MX_TIM2_Init();
   MX_TIM4_Init();
   MX_USART1_UART_Init();
@@ -123,6 +124,10 @@ int main(void)
   {
     CanApp_ProcessReceivedCommands();
     MotorApp_Update();
+    if (as5600_error != 0U)
+    {
+      MotorApp_Disable(MOTOR_APP_FAULT);
+    }
     LedApp_UpdateMotorID(motor_id);
 
     /* USER CODE END WHILE */

@@ -134,7 +134,7 @@ HAL_StatusTypeDef MotorApp_Init(void)
     return HAL_ERROR;
   }
 
-  /* 通过已验证的硬件 I2C1 驱动读取 AS5600 */
+  /* 通过带错误恢复重试的软件 I2C 驱动读取 AS5600。 */
   MagneticSensor_Init();
   if (as5600_error != 0U)
   {

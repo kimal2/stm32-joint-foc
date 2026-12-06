@@ -1,11 +1,11 @@
 /**
   ******************************************************************************
   * @file    as5600.h
-  * @brief   AS5600 磁旋转编码器驱动（硬件 I2C1，错误恢复重试）
+  * @brief   AS5600 磁旋转编码器驱动（PB6/PB7 软件 I2C）
   ******************************************************************************
   * 硬件连接（依据原理图网络表）：
-  *   AS5600 SCL (U6.7) -> PB6  (I2C1_SCL)
-  *   AS5600 SDA (U6.6) -> PB7  (I2C1_SDA)
+  *   AS5600 SCL (U6.7) -> PB6  (GPIO 开漏输出)
+  *   AS5600 SDA (U6.6) -> PB7  (GPIO 开漏输出)
   *   3.3 V 供电，两条总线均使用 4.7 千欧上拉电阻。
   ******************************************************************************
   */
@@ -18,7 +18,6 @@ extern "C" {
 #endif
 
 #include "main.h"
-#include "i2c.h"
 #include <stdint.h>
 
 /* AS5600 的 7 位 I2C 地址 */
@@ -48,13 +47,21 @@ extern volatile float    as5600_angle_deg;
 extern volatile uint8_t  as5600_status;
 extern volatile uint8_t  as5600_error;
 
-/* 最近一次读取失败的 HAL 错误码（恢复后保留），例如 0x20 = 超时。 */
-extern volatile uint32_t as5600_i2c_error;
-extern volatile uint32_t as5600_i2c_retry_count;   /* 累计额外读取次数 */
-extern volatile uint32_t as5600_i2c_failure_count; /* 累计失败读取次数 */
+/* 软件 I2C 最近一次失败的诊断码，恢复后保留；不再使用 hi2c1.ErrorCode。 */
+typedef enum
+{
+  AS5600_I2C_OK = 0,
+  AS5600_I2C_NACK,
+  AS5600_I2C_SCL_TIMEOUT,
+  AS5600_I2C_BUS_BUSY,
+  AS5600_I2C_NOT_INITIALIZED
+} AS5600_I2C_Error;
+extern volatile AS5600_I2C_Error as5600_i2c_error;
+extern volatile uint32_t as5600_i2c_retry_count;
+extern volatile uint32_t as5600_i2c_failure_count;
 
-/* MX_I2C1_Init 后调用。读取报错后恢复硬件并最多重试两次，仅供主循环调用。 */
-uint8_t AS5600_Init(I2C_HandleTypeDef *hi2c);
+/* 初始化 GPIO 和总线，成功返回 0，传感器无响应时返回 1。仅供主循环调用。 */
+uint8_t AS5600_Init(void);
 
 /* 读取一次新数据并更新上述全局变量，成功返回 0。 */
 uint8_t AS5600_Update(void);
