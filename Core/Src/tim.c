@@ -21,7 +21,7 @@
 #include "tim.h"
 
 /* USER CODE BEGIN 0 */
-
+#include "CurrentControlConfig.h"
 /* USER CODE END 0 */
 
 TIM_HandleTypeDef htim2;
@@ -90,7 +90,8 @@ void MX_TIM2_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM2_Init 2 */
-
+  /* PWM2 上数比较沿触发 ADC；放在用户区，避免 CubeMX 重新生成覆盖。 */
+  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_4, CURRENT_ADC_TRIGGER_CCR);
   /* USER CODE END TIM2_Init 2 */
   HAL_TIM_MspPostInit(&htim2);
 

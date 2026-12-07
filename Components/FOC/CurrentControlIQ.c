@@ -9,6 +9,7 @@
 #include "IQmathLib.h"
 #include "stm32f1xx.h"
 #include "tim.h"
+#include "PwmSampling.h"
 
 _Static_assert(sizeof(_iq20) == 4, "IQmath requires 32-bit long");
 
@@ -126,9 +127,9 @@ static void SetPhaseVoltageIQ(_iq20 uq, _iq20 ud, _iq20 s, _iq20 c)
   if (uc > umax) umax = uc;
   center = bus_voltage_iq / 2 - (umax + umin) / 2;
 
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_1, PhaseToCCR(ua + center, period));
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, PhaseToCCR(ub + center, period));
-  __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_3, PhaseToCCR(uc + center, period));
+  PwmSampling_Write(PhaseToCCR(ua + center, period),
+                    PhaseToCCR(ub + center, period),
+                    PhaseToCCR(uc + center, period));
 }
 
 void CurrentControl_Init(void)

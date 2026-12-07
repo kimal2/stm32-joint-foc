@@ -39,8 +39,8 @@ static uint8_t report_angle_initialized = 0U;
  * alpha 修正角度，beta 修正速度；增大 beta 响应更快，但静止抖动也更大。
  * 输入使用原始连续角度，不叠加上报角度卡尔曼或原来的速度低通。
  */
-#define VELOCITY_OBSERVER_ALPHA 0.12f
-#define VELOCITY_OBSERVER_BETA  0.002f
+#define VELOCITY_OBSERVER_ALPHA 0.30f
+#define VELOCITY_OBSERVER_BETA  0.040f
 
 static float   angle_cont = 0.0f;
 static float   velocity_est = 0.0f;
