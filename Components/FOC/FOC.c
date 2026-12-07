@@ -9,6 +9,7 @@
 #include "gpio.h"
 #include "MagneticSensor.h"
 #include "tim.h"
+#include "PwmSampling.h"
 #include "FlashStorage.h"
 
 #define M1_Enable HAL_GPIO_WritePin(GPIOA,GPIO_PIN_4,GPIO_PIN_SET)
@@ -217,7 +218,7 @@ void setPhaseVoltage(float Uq, float Ud, float angle_el)
 	Uc += center;
 
 	// 计算并设置三相 PWM 占空比
-	__HAL_TIM_SetCompare(&htim2, TIM_CHANNEL_1, phaseVoltageToCCR(Ua, pwm_period));
-	__HAL_TIM_SetCompare(&htim2, TIM_CHANNEL_2, phaseVoltageToCCR(Ub, pwm_period));
-	__HAL_TIM_SetCompare(&htim2, TIM_CHANNEL_3, phaseVoltageToCCR(Uc, pwm_period));
+  PwmSampling_Write(phaseVoltageToCCR(Ua, pwm_period),
+                    phaseVoltageToCCR(Ub, pwm_period),
+                    phaseVoltageToCCR(Uc, pwm_period));
 }
