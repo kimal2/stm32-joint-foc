@@ -8,7 +8,7 @@
 #define CURRENT_ADC_DECIMATION 2U       /* 20 kHz ADC 采样二分频，电流环约 10 kHz */
 #define CURRENT_TS          0.0001f     /* 电流环周期 100 微秒，用于 PI 和低通滤波 */
 #define CURRENT_ULIMIT      12.0f       /* 电压矢量幅值上限，单位 V */
-#define CURRENT_LIMIT       1.0f        /* q 轴目标电流上限，单位 A */
+#define CURRENT_LIMIT       1.4f        /* q 轴目标电流上限，单位 A */
 #define CURRENT_LPF_TF      0.0001592f
 /* TIM2：72 MHz、ARR=1799。最大相 CCR 为 1296，ADC 在 1728 触发。
  * 最晚开关沿到触发留 6 us，供驱动和采样放大器稳定。
