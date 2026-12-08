@@ -6,7 +6,7 @@
 
 保留上游的 `IQmathLib.h`、`IQmathCPP.h`、`gcc-cm3/IQmathLib-cm3.a`，
 以及原始说明 `README.upstream.md`。头文件和二进制库未修改。
-使用 ARM GCC 的 Cortex-M3 版本，不使用之前下载的 MSP430/MSP432 库。
+使用 ARM GCC 的 Cortex-M3 版本。
 
 ## CMake 与 C 代码
 
@@ -56,20 +56,5 @@ cmake --preset Debug
 cmake --build --preset Debug
 ```
 
-当前构建保持项目原有的 Debug `-O0` 配置。更改算法后需要重新烧录，
-实际加速比以目标板 DWT 测量为准。
 
-主机数值检查：`python tests/validate_current_iq.py`。该检查使用实际控制源码，
-通过主机 Q20 数学替身和模拟定时器与双精度方程对比；它不验证 ARM 预编译库
-在芯片上的执行，也不提供性能测量。
 
-## 上游许可
-
-上游未提供单独的 LICENSE 文件。两个头文件中的 TI Software License Agreement
-明确写有：
-
-> Texas Instruments (TI) is supplying this software for use solely and
-> exclusively on TI's microcontroller products.
-
-该文字限制使用对象为 TI 微控制器，不能由 GitHub 公开可下载推断其允许用于
-STM32。此处保留原文；兼容性验证仅说明工具链能编译链接，不代表许可授予。
