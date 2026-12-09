@@ -38,7 +38,7 @@ void Beep_Init(void);
 /* period_us 为 0 时停止发声。 */
 void Beep_Play(uint16_t period_us);
 
-/* 阻塞播放 num 个音符，每项为 {周期微秒数, 持续毫秒数}。 */
+/* 阻塞播放 num 个音符，每项为 {周期微秒数, 持续毫秒数}，音符间静音 30 ms。 */
 void Beep_PlayNotes(uint8_t num, const uint16_t notes[][2]);
 
 #ifdef __cplusplus

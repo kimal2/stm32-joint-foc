@@ -160,6 +160,18 @@ HAL_StatusTypeDef MotorApp_Init(void)
     MotorApp_Disable(MOTOR_APP_FAULT);
     return HAL_ERROR;
   }
+  /* 校准通过后播放一次开机音，播放期间电流环保持关闭。 */
+  static const uint16_t startup_notes[][2] = {
+      {T_H1, 110U}, /* C6 */
+      {T_H2, 110U}, /* D6 */
+      {T_H5, 200U}  /* G6 */
+  };
+
+  Beep_Init();
+  motor_target_voltage = 0.0f;
+  Beep_PlayNotes(sizeof(startup_notes) / sizeof(startup_notes[0]), startup_notes);
+  motor_target_voltage = 1.0f;
+
   CurrentControl_SetTarget(0.0f);
   CurrentControl_Enable(1U);
   motor_command_elapsed_ms = 0U;
